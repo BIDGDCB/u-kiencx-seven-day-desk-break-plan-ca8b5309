@@ -5,7 +5,7 @@
 //
 // Run: node main.ts  (writes /output/entry.txt; override with
 // MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -26,4 +26,6 @@ if (ENTRY !== ENTRY.trim()) throw new Error('entry must not have leading or trai
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
+// Read back and verify: the file must hold exactly what we wrote.
+if (readFileSync(join(OUT, 'entry.txt'), 'utf8') !== ENTRY) throw new Error('entry.txt mismatch after write');
 console.log(ENTRY);
